@@ -1,0 +1,15 @@
+openapi: 3.0.0
+info:
+  title: mcp-yandex-webmaster
+  version: 1.0.0
+paths:
+  /mcp:
+    post:
+      operationId: mcp
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: d4el2er7kolcjko11456
+        payload_format_version: '1.0'
+      responses:
+        '200':
+          description: ok
