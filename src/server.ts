@@ -18,12 +18,12 @@ function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** One stateless MCP exchange; the BYOK OAuth token arrives as X-Yandex-Oauth-Token from the router. */
+/** One stateless MCP exchange; the router sends the user's OAuth token as Authorization: Bearer (or X-Yandex-Oauth-Token). */
 export async function handleMcp(req: Request, fetchImpl: typeof fetch = fetch): Promise<Response> {
   if (req.method !== 'POST') {
     return json(405, { jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed: stateless server, POST only' }, id: null });
   }
-  const token = req.headers.get('x-yandex-oauth-token')?.trim();
+  const token = (req.headers.get('x-yandex-oauth-token') ?? req.headers.get('authorization'))?.trim();
   if (!token) {
     return json(401, {
       jsonrpc: '2.0', id: null,

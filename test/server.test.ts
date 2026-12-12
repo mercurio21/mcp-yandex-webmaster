@@ -120,3 +120,12 @@ test('403 INVALID_OAUTH_TOKEN is reported as a bad token, not missing rights', a
   const body = await (await handleMcp(call('webmaster_sites_list', {}), f.impl)).json();
   assert.match(body.result.content[0].text, /токен не принят/);
 });
+
+test('Authorization: Bearer token (router OAuth) is accepted and sent as OAuth', async () => {
+  const f = fakeWm({ 'GET /v4/user': () => Response.json({ user_id: 5 }), 'GET /v4/user/5/hosts': () => Response.json({ hosts: [] }) });
+  const req = new Request('http://x/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: 'Bearer y0_router' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'webmaster_sites_list', arguments: {} } }) });
+  const body = await (await handleMcp(req, f.impl)).json();
+  assert.equal(body.result.isError, undefined);
+  assert.equal(f.calls[0].auth, 'OAuth y0_router');
+});
